@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Training Log</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0d0d0e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Training Log is a premium bodyweight workout tracker with six-level exercise ladders, rep-range progression, rest timers, a strength radar chart, consistency heatmap, monthly tests and a shareable progress card.">
@@ -46,6 +46,7 @@ canvas{width:100%;border-radius:22px;margin-top:12px}.ev{padding:9px 0;border-bo
 .lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:30}.lock .card{width:100%;max-width:340px;text-align:center}.lock input{width:100%;text-align:center;font-size:1.6rem;letter-spacing:.4em;margin:14px 0 6px}
 .legend{height:8px;border-radius:4px;background:linear-gradient(90deg,#3a3a42,#8a3a40 12%,#ff2d3d)}#fig svg{display:block;width:100%;max-height:460px;margin:6px auto}#fig path{cursor:pointer}.hid{display:none}:focus-visible{outline:3px solid var(--a);outline-offset:2px}#test input{width:100%;margin-top:8px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior-y:none}input:not(#pin),select,textarea{font-size:16px!important}input[type=checkbox]{width:auto}
 </style></head><body>
 <div class="lock" id="lock"><div class="card"><h1>Training Log</h1><p class="m">Enter your PIN</p><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="PIN"><p id="pe" class="m" role="status"></p><button class="pri" id="unlock">Unlock</button></div></div>
 <main>
@@ -230,7 +231,7 @@ nv.addEventListener('pointermove',e=>{if(!press)return;const i=slotAt(e.clientX)
 const endP=e=>{if(!press)return;press=false;go(e.type=='pointercancel'?cur:foc);hideTip(600)};
 nv.addEventListener('pointerup',endP);nv.addEventListener('pointercancel',endP);
 nv.addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button');if(b){go(btns.indexOf(b));showTip(cur);hideTip(900)}}});
-look(0);$('rot').onclick=()=>{view=view=='front'?'back':'front';$('fig').innerHTML=figure(view)};$('fig').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(m)$('mapinfo').textContent=LB[m]+': '+Math.round((weekHeat()[m]||0)*10)/10+' of '+TG+' weekly sets'};
+look(0);['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));$('rot').onclick=()=>{view=view=='front'?'back':'front';$('fig').innerHTML=figure(view)};$('fig').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(m)$('mapinfo').textContent=LB[m]+': '+Math.round((weekHeat()[m]||0)*10)/10+' of '+TG+' weekly sets'};
 const applyCust=()=>Object.entries(S.cust).forEach(([k,t])=>{const L=parseLv(t);if(L&&ALL[k])ALL[k].l.splice(0,ALL[k].l.length,...L)});applyCust();
 // PIN lock (a casual lock only)
 const hh=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
