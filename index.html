@@ -82,6 +82,7 @@ section.in,#home.in,#wo.in{animation:rise .4s cubic-bezier(.2,.8,.2,1) backwards
 #list .row .step input{font-size:1.35rem!important}
 .hero{min-height:370px;text-shadow:0 1px 8px #000c}.hero button{text-shadow:none}.hero .tag{background:#000000a6}.hero:after{display:none}
 .lock h1,.lock .m{text-shadow:0 1px 8px #000}
+.path i.un{background:#e8bc5566}.note{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#e8bc5522;border:1px solid #e8bc5566;color:var(--a);font-weight:700;font-size:.9rem;animation:rise .45s backwards}
 </style></head><body>
 <div class="lock" id="lock"><img src="apple-touch-icon.png" alt=""><h1>Training Log</h1><p class="m" id="pe" role="status">Enter your PIN</p><div id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><span></span><button data-k="0">0</button><button data-k="x" class="del" aria-label="Delete">⌫</button></div></div>
 <main>
@@ -177,11 +178,11 @@ return`<svg viewBox="30 4 140 350" role="img" aria-label="Muscles trained this w
 const RT=[['Unranked',0,'#6b6b73'],['Bronze',.02,'#c58a5a'],['Silver',.07,'#b6bcc8'],['Gold',.15,'#e5b94a'],['Emerald',.27,'#34d399'],['Diamond',.42,'#5cc8ff'],['Master',.62,'#c084fc'],['Elite',.82,'#ff6b6b']];
 function rank(s){const i=RT.filter(t=>s>=t[1]).length-1,lo=RT[i][1],hi=RT[i+1]?RT[i+1][1]:1,f=Math.min(1,(s-lo)/(hi-lo));return{n:RT[i][0],c:RT[i][2],d:i?['I','II','III'][Math.min(2,Math.floor(f*3))]:'',f}}
 let S={};try{S=JSON.parse(localStorage.arc||'{}')}catch(e){}
-function fix(){for(const k of['lv','goal','best','draft','rest','hist','cust','done'])S[k]=S[k]||{};S.log=S.log||[];S.ev=S.ev||[];S.full=S.full||[];S.body=S.body||[]}fix();
+function fix(){for(const k of['unl','note','lv','goal','best','draft','rest','hist','cust','done'])S[k]=S[k]||{};S.log=S.log||[];S.ev=S.ev||[];S.full=S.full||[];S.body=S.body||[]}fix();
 const keep=()=>{try{localStorage.arc=JSON.stringify(S)}catch(e){}};
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 let day={1:'Mon',2:'Tue',4:'Thu',5:'Fri'}[new Date().getDay()]||'Mon';
-const info=(e,i)=>{const k=e.k,lv=Math.min(S.lv[k]??e.def,e.l.length-1);return{k,lv,v:e.l[lv],u:e.l[lv].sec?'sec':'reps'}};
+const info=(e,i)=>{const k=e.k,lv=Math.min(S.lv[k]??e.def,e.l.length-1),un=Math.min(Math.max(S.unl[k]??0,lv),e.l.length-1);return{k,lv,un,v:e.l[lv],u:e.l[lv].sec?'sec':'reps'}};
 const entry=e=>{const k=today()+'|'+e.k+'|'+day;return S.draft[k]||(S.draft[k]={sets:[],extra:0})};
 const slot=(d,s)=>d.sets[s]||(d.sets[s]={});
 const val=(q,v,s)=>q&&q.x!=null&&(q.ok||q.n==v.n)?q.x:((S.hist[v.n]||[])[s]??v.lo);
@@ -189,12 +190,12 @@ function migrate(){const t=today();Object.keys(S.draft).filter(k=>!k.includes('|
 const rng=v=>v.lo+'-'+v.hi+(v.sec?' s':'');
 function render(){
 $('home').classList.toggle('hid',open);$('wo').classList.toggle('hid',!open);$('focus').textContent=P[day][0].replace(': ',' \u00b7 ');plan();wk();
-$('list').innerHTML=P[day][1].map((e,i)=>{const{k,lv,v,u}=info(e,i),d=entry(e),h=S.hist[v.n]||[],r=S.rest[k]||e.rest;
+$('list').innerHTML=P[day][1].map((e,i)=>{const{k,lv,un,v,u}=info(e,i),d=entry(e),h=S.hist[v.n]||[],r=S.rest[k]||e.rest;
 return`<div class="card"><div class="top"><b>${v.n}</b><span class="lv">${lv+1}/${e.l.length}</span></div>
 <p style="margin:4px 0 0;font-weight:600">${e.sets+(d.extra||0)} sets of ${rng(v)}</p>
-<div class="path" role="img" aria-label="Level ${lv+1} of ${e.l.length}">${e.l.map((o,j)=>`<i class="${j<=lv?'got':''}"></i>`).join('')}</div>
-<p class="m">${h.length?'Last time: '+h.join(', '):'First time at this level'}</p>
-<select data-i="${i}" data-t="lv" aria-label="Choose level">${e.l.map((o,j)=>`<option value="${j}" ${j==lv?'selected':''}>Level ${j+1}: ${o.n}</option>`).join('')}</select>
+<div class="path" role="img" aria-label="Level ${lv+1} of ${e.l.length}">${e.l.map((o,j)=>`<i class="${j<=lv?'got':j<=un?'un':''}"></i>`).join('')}</div>
+${S.note[k]?`<div class="note">\u{1F513} ${S.note[k]}</div>`:''}<p class="m">${h.length?'Last time: '+h.join(', '):'First time at this level'}</p>
+<select data-i="${i}" data-t="lv" aria-label="Choose level">${e.l.map((o,j)=>`<option value="${j}" ${j==lv?'selected':''} ${j>un?'disabled':''}>${j>un?'\u{1F512} ':''}Level ${j+1}: ${o.n}${j>un?' (locked)':''}</option>`).join('')}</select>
 ${Array.from({length:e.sets+d.extra},(_,s)=>{const q=d.sets[s],on=!!q?.ok,j=on?e.l.findIndex(o=>o.n==q.n):lv,at=on?(e.l[j]||v):v;return`<div class="row ${on?'on':''}"><span class="sn">Set ${s+1}<small>${j<0?q.n:'Level '+(j+1)}${at.sec?', sec':''}</small></span><div class="step"><button data-i="${i}" data-s="${s}" data-step="-1" aria-label="Less">−</button><input type="number" inputmode="numeric" min="0" data-i="${i}" data-s="${s}" value="${val(q,at,s)}" aria-label="Set ${s+1} ${at.sec?'seconds':'reps'}"><button data-i="${i}" data-s="${s}" data-step="1" aria-label="More">+</button></div><button class="done ${on?'on':''}" data-i="${i}" data-ok="${s}" aria-pressed="${on}" aria-label="Done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`}).join('')}
 <button data-i="${i}" data-add="1" style="width:100%;margin-top:10px">+ Add set</button><div class="small"><span>Rest between sets</span><select data-i="${i}" data-t="rest" aria-label="Rest time">${[30,45,60,75,90,120].map(x=>`<option value="${x}" ${x==r?'selected':''}>${x} s${x==e.rest?' (recommended)':''}</option>`).join('')}</select></div><button class="lk" data-i="${i}" data-edit="1">${editing==e.k?'Close editor':'Edit levels'}</button>${editing==e.k?`<textarea id="ta" aria-label="Levels">${e.l.map(o=>o.n+':'+o.lo+'-'+o.hi+(o.sec?'s':'')).join('\n')}</textarea><p class="m">One level per line, easiest first: name:min-max (add s for seconds).</p><div class="sp"><button data-edsave="${i}">Save levels</button><button data-edreset="${i}">Reset to default</button></div>`:''}</div>`}).join('');
 prog();$('sum').textContent=S.log.length+' sessions';$('fl').textContent=streak()}
@@ -203,7 +204,7 @@ function rest(sec){clearInterval(tm);const end=Date.now()+sec*1000;$('timer').st
 $('skip').onclick=stop;
 const toToday=()=>{const c=$('plan').querySelector('.h'+day);if(c)$('plan').scrollTo({left:c.offsetLeft-$('plan').firstElementChild.offsetLeft,behavior:'smooth'})};
 $('plan').onclick=e=>{const d=e.target.closest('[data-d]');if(d){day=d.dataset.d;open=true;$('msg').textContent='';render();enter($('wo'));scrollTo(0,0)}};$('back').onclick=()=>{open=false;render();enter($('home'))};
-$('list').onchange=e=>{const t=e.target,i=t.dataset.i;if(t.dataset.t=='lv'){S.lv[P[day][1][i].k]=+t.value;keep();render()}if(t.dataset.t=='rest'){S.rest[P[day][1][i].k]=+t.value;keep()}};
+$('list').onchange=e=>{const t=e.target,i=t.dataset.i;if(t.dataset.t=='lv'){const e=P[day][1][i];if(+t.value<=info(e).un)S.lv[e.k]=+t.value;keep();render()}if(t.dataset.t=='rest'){S.rest[P[day][1][i].k]=+t.value;keep()}};
 function prog(){let a=0,n=0;P[day][1].forEach(e=>{const d=entry(e);n+=e.sets+d.extra;a+=d.sets.filter(q=>q&&q.ok).length});$('pt').textContent=a+' of '+n+' sets done';$('pb').style.transform=`scaleX(${n?a/n:0})`}
 function write(i,s,x){const e=P[day][1][i],q=slot(entry(e),s);q.x=Math.max(0,x);if(!q.ok)q.n=info(e).v.n;keep()}
 $('list').oninput=e=>{const t=e.target;if(t.dataset.s)write(+t.dataset.i,+t.dataset.s,+t.value)};
@@ -215,14 +216,14 @@ if(D.add){entry(ex).extra++;keep();render();return}
 if(D.step){const inp=t.parentNode.querySelector('input');inp.value=Math.max(0,+inp.value+ +D.step);write(i,+D.s,+inp.value);return}
 if(D.ok){const s=+D.ok,q=slot(entry(ex),s),row=t.closest('.row');if(q.ok){q.ok=false;keep();render();return}q.x=Math.max(0,+row.querySelector('input').value);q.n=info(ex).v.n;q.ok=true;keep();row.classList.add('on','pop');t.classList.add('on');t.setAttribute('aria-pressed',true);rest(S.rest[ex.k]||ex.rest);prog()}};
 $('save').onclick=()=>{let any=false,reps=0;const sets={},heat={},wins=[],date=today(),old=S.log.find(l=>l.date==date&&l.day==day&&l.plan==2),raised=old?.raised||[];
-P[day][1].forEach((e,i)=>{const{k,lv,v}=info(e,i),by={};let total=0;
+P[day][1].forEach((e,i)=>{const{k,lv,un,v}=info(e,i),by={};let total=0;
 entry(e).sets.forEach(q=>{if(q&&q.ok){(by[q.n]=by[q.n]||[]).push(q.x);total++}});if(!total)return;any=true;
 Object.entries(by).forEach(([n,xs])=>{const sec=(e.l.find(o=>o.n==n)||v).sec,u=sec?'sec':'reps';xs.forEach(x=>{if(!sec)reps+=x;sets[n]=Math.max(sets[n]||0,x);if(x>parseInt(S.best[n]||0)){if(S.best[n])wins.push('New record: '+n+', '+x+' '+u+'.');S.best[n]=x+' '+u}});S.hist[n]=xs});
 S.done[k]=1;const mm=MM[k];if(mm){mm[0].forEach(m=>heat[m]=(heat[m]||0)+total);mm[1].forEach(m=>heat[m]=(heat[m]||0)+total*.35)}
-const ds=by[v.n];if(!ds)return;
+const ds=by[v.n];if(!ds)return;delete S.note[k];
 if($('bad').checked||raised.includes(v.n))return;
 const next=e.l[lv+1],core=ds.slice(0,e.sets),avg=core.reduce((a,b)=>a+b,0)/core.length;
-if(next&&ds.length>=e.sets&&ds.slice().sort((a,b)=>b-a).slice(0,e.sets).every(x=>x>=v.hi)){S.lv[k]=lv+1;raised.push(v.n,next.n);const t='Unlocked '+next.n;wins.push('Level up: '+t+'.');S.ev.push({date,t})}
+if(next&&ds.length>=e.sets&&ds.slice().sort((a,b)=>b-a).slice(0,e.sets).every(x=>x>=v.hi)){if(un<=lv){S.unl[k]=lv+1;S.note[k]=`You've hit the rep range on all ${e.sets} sets. Level ${lv+2} unlocked.`;const t='Unlocked '+next.n;wins.push('Level '+(lv+2)+' unlocked: '+next.n+'.');S.ev.push({date,t})}raised.push(v.n)}
 else if(lv>0&&avg<v.lo){S.lv[k]=lv-1;raised.push(v.n);wins.push('Dropped back to '+e.l[lv-1].n+' to build your base.')}});
 if(!any){$('msg').textContent='Mark at least one set as done.';return}
 S.log=S.log.filter(l=>l!==old);S.log.push({date,day,reps,raised,s:sets,plan:2,heat});keep();render();stats();
